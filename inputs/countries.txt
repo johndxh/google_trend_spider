@@ -1,0 +1,8 @@
+US
+GB
+CA
+AU
+NZ
+IE
+ZA
+SG

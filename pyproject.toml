@@ -1,0 +1,33 @@
+[project]
+name = "google-trend-spider"
+version = "0.1.0"
+description = "Google Trends API spider service"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aiomysql>=0.2.0",
+    "cryptography>=49.0.0",
+    "fastapi>=0.116.0",
+    "httpx>=0.28.0",
+    "loguru>=0.7.3",
+    "pydantic>=2.11.0",
+    "pyyaml>=6.0.2",
+    "redis>=6.4.0",
+    "sqlalchemy[asyncio]>=2.0.40",
+    "uvicorn[standard]>=0.35.0",
+]
+
+[project.scripts]
+google-trend-api = "google_trend_spider.api:main"
+google-trend-fetch = "google_trend_spider.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.0",
+    "pytest-asyncio>=1.0.0",
+    "respx>=0.22.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.9.0"]
+build-backend = "uv_build"

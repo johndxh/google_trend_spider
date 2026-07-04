@@ -1,0 +1,123 @@
+app:
+  name: google-trend-spider
+  version: 0.1.0
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  reload: false
+
+google_trends:
+  base_url: https://trends.google.com
+  explore_path: /trends/api/explore
+  warmup_path: /trends/explore
+  geo_picker_path: /trends/api/explore/pickers/geo
+  widget_paths:
+    timeseries: /trends/api/widgetdata/multiline
+    compared_geo: /trends/api/widgetdata/comparedgeo
+    related_searches: /trends/api/widgetdata/relatedsearches
+  widget_ids:
+    timeseries: TIMESERIES
+    compared_geo: GEO_MAP
+    related_searches: RELATED_QUERIES
+  request:
+    method: GET
+    timeout_seconds: 30
+    max_retries: 3
+    retry_backoff_seconds: 1
+    resolution: HOUR
+    trim_prefixes:
+      - ")]}'\n"
+      - ")]}',"
+      - ")]}'"
+    params:
+      hl: en-US
+      tz: -480
+    warmup_params:
+      hl: en-US
+    headers:
+      accept: application/json, text/plain, */*
+      accept-language: en-US,zh;q=0.9,en;q=0.8
+      user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36
+      referer: https://trends.google.com/trends/explore
+  cookies:
+    enabled: false
+    raw_cookie: ""
+    values: {}
+    domain: .google.com
+    path: /
+    clear_session_on_refresh: true
+    refresh_before_each_request: false
+    refresh_on_status_codes:
+      - 401
+      - 403
+      - 429
+    refresh_on_html_response: true
+    max_refreshes_per_request: 1
+
+query:
+  default_category: 0
+  default_property: ""
+  default_comparison_item_type: ""
+  accepted_time_format: "%Y-%m-%d"
+  time_range_template: "{start} {end}"
+
+input_files:
+  directory: inputs
+  keywords_file: keywords.txt
+  countries_file: countries.txt
+  dates_file: dates.txt
+  available_countries_file: available_countries.txt
+  comment_prefix: "#"
+  date_range_separator: ":"
+  country_output_separator: "\t"
+  include_worldwide: false
+  worldwide_code: ""
+  worldwide_name: Worldwide
+
+storage:
+  output_dir: data/output
+  output_extension: json
+  write_pretty_json: true
+  cache:
+    enabled: true
+    url: redis://127.0.0.1:6379/0
+    encoding: utf-8
+    decode_responses: true
+    result_key_prefix: google_trends:result
+    state_key_prefix: google_trends:state
+    lock_key_prefix: google_trends:lock
+    result_ttl_seconds: 604800
+    lock_ttl_seconds: 60
+    duplicate_wait_seconds: 2
+    duplicate_wait_attempts: 10
+  database:
+    enabled: true
+    url: mysql+aiomysql://root:root@127.0.0.1:3306/google_trend_spider?charset=utf8mb4
+    echo: false
+    pool_pre_ping: true
+    create_tables_on_startup: true
+    query_table: trend_queries
+    point_table: trend_points
+    query_hash_algorithm: sha256
+
+crawler:
+  queue_max_size: 100
+  worker_count: 5
+  max_requeue_attempts: 3
+  requeue_backoff_seconds: 2
+  keyword_group_size: 1
+  statuses:
+    queued: queued
+    running: running
+    retrying: retrying
+    succeeded: succeeded
+    failed: failed
+
+api:
+  routes:
+    health: /health
+    interest_over_time: /api/v1/trends/interest-over-time
+    batch_interest_over_time: /api/v1/trends/batch/interest-over-time
+    discover_countries: /api/v1/trends/countries/discover
+    raw_widgets: /api/v1/trends/widgets
